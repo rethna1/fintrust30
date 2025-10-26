@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWP Planner Preview – FinTrust</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f4f7ff;
+    color: #13243d;
+  }
+  * { box-sizing: border-box; }
+
+  header {
+    text-align: center;
+    padding: 20px 10px;
+  }
+  header h1 { color: #0052cc; margin:0; font-size:2rem; }
+  header p { color:#4a5b73; font-size:1rem; }
+
+  .calculator {
+    width: 95%;
+    max-width: 1400px;
+    margin: 0 auto;
+    border: 1px solid #cfd9f0;
+    border-radius: 12px;
+    padding: 30px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .input-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .input-grid div { flex: 1; min-width: 220px; }
+
+  label { display:block; font-size:0.9rem; color:#374151; margin-bottom:6px; }
+  input { width:100%; padding:12px; border-radius:8px; border:1px solid #d0d7e6; font-size:0.95rem; }
+
+  .actions { display:flex; justify-content:center; gap:14px; margin-bottom:30px; }
+  .btn { background:#0052cc; color:#fff; border:none; padding:12px 24px; border-radius:8px; font-weight:600; cursor:pointer; transition:0.2s; }
+  .btn:hover { background:#003d99; }
+
+  .results {
+    display:flex;
+    flex-wrap: wrap;
+    gap:16px;
+    justify-content: space-between;
+    margin-bottom:25px;
+  }
+  .result-card { flex:1; min-width:200px; background:#f8fbff; border:1px solid #e4ebfa; border-radius:8px; padding:16px; text-align:center; }
+  .result-card .label { color:#475569; font-size:0.88rem; }
+  .result-card .val { font-weight:700; color:#0052cc; font-size:1.15rem; margin-top:6px; }
+
+  .table-wrapper { overflow-x:auto; border:1px solid #e4ebfa; border-radius:8px; }
+  table { width:100%; border-collapse: collapse; min-width:800px; }
+  th, td { padding:12px 10px; border:1px solid #e4ebfa; text-align:center; white-space:nowrap; }
+  th { background:#eef5ff; color:#0b295c; }
+
+  .disclaimer {
+    margin-top:25px;
+    font-size:0.88rem;
+    background:#fbfdff;
+    border:1px solid #dce6f8;
+    border-radius:8px;
+    padding:14px;
+    line-height:1.45;
+    color:#2b3b4c;
+    text-align: justify;
+  }
+
+  footer {
+    text-align:center;
+    font-size:0.85rem;
+    color:#5a6b82;
+    margin-top:16px;
+    padding-bottom:20px;
+  }
+
+  /* Floating Back Button */
+  .back-button {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background: #0052cc;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    text-decoration: none;
+    transition: background 0.2s ease-in-out, transform 0.2s ease-in-out;
+  }
+  .back-button:hover {
+    background: #003d99;
+    transform: scale(1.05);
+  }
+
+  @media(max-width:768px){
+    .input-grid { flex-direction: column; }
+    .results { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating Back Arrow Button -->
+<a href="https://inmyclassrooms.blogspot.com/2025/10/fintrust-creations-premium-template_32.html?m=1" class="back-button" title="Back to Main Templates">&#8592;</a>
+
+<header>
+  <h1>FinTrust SWP Planner</h1>
+  <p>Calculate SWP withdrawals and view year-wise projection</p>
+</header>
+
+<div class="calculator">
+  <div class="input-grid">
+    <div>
+      <label for="lumpSum">Investment Amount (&#8377;)</label>
+      <input type="number" id="lumpSum" value="1000000" />
+    </div>
+    <div>
+      <label for="withdrawal">Monthly Withdrawal (&#8377;)</label>
+      <input type="number" id="withdrawal" value="10000" />
+    </div>
+    <div>
+      <label for="swpReturn">Expected Return (%)</label>
+      <input type="number" id="swpReturn" value="8" />
+    </div>
+    <div>
+      <label for="duration">Duration (Years)</label>
+      <input type="number" id="duration" value="10" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="calcBtn">Calculate</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+
+  <div class="results">
+    <div class="result-card">
+      <div class="label">Total Withdrawn</div>
+      <div class="val" id="totalWithdrawn">&#8377;0</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Remaining Value</div>
+      <div class="val" id="remaining">&#8377;0</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Total Gain</div>
+      <div class="val" id="gain">&#8377;0</div>
+    </div>
+  </div>
+
+  <div class="table-wrapper" id="yearTable"></div>
+
+  <div class="disclaimer">
+    <strong>Disclaimer:</strong> This SWP calculator provides estimated projections based on assumed rates of return. Actual returns may vary due to market fluctuations. Mutual Fund investments are subject to market risks. Please read the Scheme Information Document carefully before investing.
+  </div>
+</div>
+
+<footer>
+  © FinTrust Creations | All Rights Reserved — <span id="year"></span>
+</footer>
+
+<script>
+function formatINR(n){ return '&#8377;'+Math.round(n).toLocaleString('en-IN'); }
+
+function calculateSWP(){
+  const investment = Number(document.getElementById('lumpSum').value);
+  const withdrawal = Number(document.getElementById('withdrawal').value);
+  const rate = Number(document.getElementById('swpReturn').value)/100/12;
+  const years = Number(document.getElementById('duration').value);
+
+  let remaining = investment;
+  let totalWithdrawn = 0;
+  let table = [];
+
+  for(let y=1;y<=years;y++){
+    for(let m=1;m<=12;m++){
+      if(remaining<=0) break;
+      remaining = remaining * (1+rate) - withdrawal;
+      totalWithdrawn += (remaining>=0)? withdrawal : withdrawal+remaining;
+    }
+    table.push({
+      year: y,
+      withdrawn: totalWithdrawn,
+      remaining: remaining>0 ? remaining : 0,
+      gain: (remaining>0 ? remaining : 0) + totalWithdrawn - investment
+    });
+  }
+
+  document.getElementById('totalWithdrawn').innerHTML = formatINR(totalWithdrawn);
+  document.getElementById('remaining').innerHTML = formatINR(remaining>0?remaining:0);
+  document.getElementById('gain').innerHTML = formatINR((remaining>0 ? remaining :0) + totalWithdrawn - investment);
+
+  let html = "<table><thead><tr><th>Year</th><th>Withdrawn (&#8377;)</th><th>Remaining Value (&#8377;)</th><th>Gain (&#8377;)</th></tr></thead><tbody>";
+  table.forEach(r=>{
+    html+=`<tr>
+      <td>${r.year}</td>
+      <td>${Math.round(r.withdrawn).toLocaleString('en-IN')}</td>
+      <td>${Math.round(r.remaining).toLocaleString('en-IN')}</td>
+      <td>${Math.round(r.gain).toLocaleString('en-IN')}</td>
+    </tr>`;
+  });
+  html+="</tbody></table>";
+  document.getElementById('yearTable').innerHTML = html;
+}
+
+function resetAll(){
+  document.getElementById('lumpSum').value=1000000;
+  document.getElementById('withdrawal').value=10000;
+  document.getElementById('swpReturn').value=8;
+  document.getElementById('duration').value=10;
+  document.getElementById('totalWithdrawn').innerHTML='&#8377;0';
+  document.getElementById('remaining').innerHTML='&#8377;0';
+  document.getElementById('gain').innerHTML='&#8377;0';
+  document.getElementById('yearTable').innerHTML='';
+}
+
+document.getElementById('calcBtn').addEventListener('click',calculateSWP);
+document.getElementById('resetBtn').addEventListener('click',resetAll);
+
+// Auto-update year
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
